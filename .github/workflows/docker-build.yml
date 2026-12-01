@@ -47,7 +47,7 @@ jobs:
           type=ref,event=pr
           type=semver,pattern={{version}}
           type=semver,pattern={{major}}.{{minor}}
-          type=sha,prefix={{branch}}-
+          type=sha,prefix=sha-   # {{branch}} is empty on pull requests, which made an invalid tag
     
     - name: Build and push API image
       if: matrix.service == 'api'
