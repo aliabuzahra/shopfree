@@ -2,12 +2,16 @@ name: CI - Lint
 
 on:
   push:
-    branches: [main]
   pull_request:
-    branches: [main]
+
+# PRs and branch pushes run the build check only; tests, lint, scans and E2E run only on
+# pushes to main (Dev) and master (Prod), and on manual runs from them.
+env:
+  FULL_CI: ${{ github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master') }}
 
 jobs:
   backend-lint:
+    if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')
     runs-on: ubuntu-latest
     
     steps:
@@ -33,6 +37,7 @@ jobs:
         fi
 
   frontend-lint:
+    if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')
     runs-on: ubuntu-latest
     
     steps:
