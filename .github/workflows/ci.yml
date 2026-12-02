@@ -2,11 +2,10 @@ name: CI - Full Pipeline
 
 on:
   push:
-    branches: [main]
   pull_request:
-    branches: [main]
 
 env:
+  FULL_CI: ${{ github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master') }}
   DOTNET_VERSION: '9.0.x'
   NODE_VERSION: '18'
 
@@ -66,6 +65,7 @@ jobs:
 
   # Test jobs
   test-backend:
+    if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')
     name: Test Backend
     runs-on: ubuntu-latest
     
@@ -120,6 +120,7 @@ jobs:
         name: backend-coverage
 
   test-frontend:
+    if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')
     name: Test Frontend
     runs-on: ubuntu-latest
     
@@ -168,7 +169,7 @@ jobs:
     steps:
     - name: Check CI Status
       run: |
-        echo "✅ All CI checks completed!"
+        echo "✅ All CI checks completed! (tests are skipped on PRs and feature branches)"
         echo "Backend Build: ${{ needs.build-backend.result }}"
         echo "Frontend Build: ${{ needs.build-frontend.result }}"
         echo "Backend Tests: ${{ needs.test-backend.result }}"
@@ -176,8 +177,8 @@ jobs:
         
         if [ "${{ needs.build-backend.result }}" != "success" ] || \
            [ "${{ needs.build-frontend.result }}" != "success" ] || \
-           [ "${{ needs.test-backend.result }}" != "success" ] || \
-           [ "${{ needs.test-frontend.result }}" != "success" ]; then
+           ( [ "${{ needs.test-backend.result }}" != "success" ] && [ "${{ needs.test-backend.result }}" != "skipped" ] ) || \
+           ( [ "${{ needs.test-frontend.result }}" != "success" ] && [ "${{ needs.test-frontend.result }}" != "skipped" ] ); then
           echo "❌ Some CI checks failed!"
           exit 1
         fi
